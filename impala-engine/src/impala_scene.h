@@ -52,6 +52,7 @@ namespace impala {
         void FlushDestroyedEntities();
         void ComputeWorldTransforms();
         void SavePreviousTransforms(impala::ImpalaScene* scene);
+        void OrderComponentPools();
         bool IsAlive(EntityHandle entity) const override;
         void LinkEntity(EntityHandle parent, EntityHandle child) override;
         void UnlinkEntity(EntityHandle child) override;
@@ -68,6 +69,9 @@ namespace impala {
         std::vector<Entity> _entities;
         std::vector<EntityHandle> _destroyedEntities;
         std::vector<std::unique_ptr<detail::IComponentPool>> _componentPools;
+
+        std::vector<EntityHandle> _transform2dOrder;
+        std::vector<EntityHandle> _entityQueryPool;
     };
 
 } // namespace impala

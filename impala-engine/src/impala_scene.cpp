@@ -10,6 +10,7 @@ namespace impala {
         if (typeId == detail::ComponentTypeId<Transform2d>()) {
             AddComponent<WorldTransform2d>(entity);
             AddComponent<PreviousTransform2d>(entity);
+            _transform2dOrder.push_back(entity);
         }
     }
 
@@ -192,6 +193,37 @@ namespace impala {
         _entitiesDirty = true;
     }
 
+    void ImpalaScene::OrderComponentPools() {
+        if (!_entitiesDirty) {
+            return;
+        }
+
+        _transform2dOrder.clear();
+
+        auto parentEntity = GetEntitiesWithComponents<impala::WorldTransform2d>();
+        _transform2dOrder.reserve(parentEntity.size());
+
+        for (auto& entity : parentEntity) {
+            // Perform any necessary ordering logic for each entity here
+            if (!GetComponent<Child>(entity)) {
+                // i am a root entity (no child component)
+                _transform2dOrder.push_back(entity);
+            }
+        }
+        for (size_t i = 0; i < _transform2dOrder.size(); ++i) {
+            auto entityId = _transform2dOrder[i];
+            if (const auto* p = GetComponent<Parent>(entityId)) {
+                auto child = p->firstChild;
+                while (child != EntityHandle::Invalid()) {
+                    _transform2dOrder.push_back(child);
+                    const auto* c = GetComponent<Child>(child);
+                    child = c ? c->nextSibling : EntityHandle::Invalid();
+                }
+            }
+        }
+        _entitiesDirty = false;
+    }
+
     void ImpalaScene::DestroyEntity(EntityHandle entity) {
         if (!IsAlive(entity)) {
             return; // normal "no entity"
@@ -317,13 +349,39 @@ namespace impala {
     }
 
     void ImpalaScene::ComputeWorldTransforms() {
-        auto entities = GetEntitiesWithComponents<Transform2d, WorldTransform2d>();
-        for (const auto& entity : entities) {
+        // assure component pools are ordered before computing world transforms
+        OrderComponentPools();
+
+        for (size_t i = 0; i < this->_transform2dOrder.size(); i++) {
+            auto entity = this->_transform2dOrder[i];
+
             auto t = GetComponent<impala::Transform2d>(entity);
             auto w = GetComponent<impala::WorldTransform2d>(entity);
             assert(t && w && "Entity with Transform2d is missing WorldTransform2d component");
-            // TODO: once we have parent transforms, compute them here
-            w->transform = *t;
+            if (!t || !w) {
+                continue; // skip entities missing required components
+            }
+            if (const auto* c = GetComponent<Child>(entity)) {
+                auto pw = GetComponent<WorldTransform2d>(c->parent);
+                assert(
+                    pw &&
+                    "Child entity has a parent but parent is missing WorldTransform2d component");
+                if (pw) {
+                    if (pw->transform.rotation != 0.0f) {
+                        w->transform.position = impala::math::RotateAroundPointDegrees(
+                            pw->transform.position + t->position, pw->transform.position,
+                            pw->transform.rotation);
+                    } else {
+                        w->transform.position = pw->transform.position + t->position;
+                    }
+                    w->transform.rotation = t->rotation + pw->transform.rotation;
+                } else {
+                    // Parent is missing WorldTransform2d, fallback to local transform
+                    w->transform = *t;
+                }
+            } else {
+                w->transform = *t;
+            }
         }
     }
 

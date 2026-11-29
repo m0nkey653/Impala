@@ -139,6 +139,7 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
     while (fixedAccumulator >= FIXED_TIMESTEP) {
         activeScene->SavePreviousTransforms(activeScene);
         impalaGame->FixedUpdate(&context, FIXED_TIMESTEP);
+        activeScene->OrderComponentPools();
 
         // physics simulation -> move/rotate transforms with Velocity
         physicsSystem->ApplyVelocity(activeScene, FIXED_TIMESTEP);

@@ -27,12 +27,25 @@ namespace dzone {
         auto asteroidSprite =
             assetDataBase->GetSprite(dzone::KENNEY_SPACE_SHOOTER_METEOR_BROWN_BIG_1);
         assetDataBase->LoadSpriteTexture(asteroidSprite);
-        auto m = _activeScene->CreateEntity("meteor", {600.0f, 0.0f}, 0.0f);
+        auto m = _activeScene->CreateEntity("meteor", {600.0f, 100.0f}, 0.0f);
         auto& v = _activeScene->AddComponent<impala::Velocity2d>(m);
         v.velocity = {10.0f, 2.0f};
         v.angularVelocity = 30.0f;
         auto& renderer = _activeScene->AddComponent<impala::SpriteRenderer>(m);
         renderer.sprite = asteroidSprite;
+
+        auto satHolder = _activeScene->CreateEntity("sat_holder", {0.0f, 0.0f}, 0.0f, m);
+        auto& vSat = _activeScene->AddComponent<impala::Velocity2d>(satHolder);
+        vSat.angularVelocity = -60.0f;
+
+        auto asteroidSpriteTiny =
+            assetDataBase->GetSprite(dzone::KENNEY_SPACE_SHOOTER_METEOR_BROWN_MED_1);
+        assetDataBase->LoadSpriteTexture(asteroidSpriteTiny);
+        auto mTiny = _activeScene->CreateEntity("meteor_tiny", {90.0f, 0.0f}, 0.0f, satHolder);
+        auto& vTiny = _activeScene->AddComponent<impala::Velocity2d>(mTiny);
+        vTiny.angularVelocity = 90.0f;
+        auto& rendererTiny = _activeScene->AddComponent<impala::SpriteRenderer>(mTiny);
+        rendererTiny.sprite = asteroidSpriteTiny;
     }
 
     void DzoneGame::FixedUpdate(impala::GameContext* context, float dt) {
