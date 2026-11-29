@@ -41,9 +41,8 @@ namespace dzone {
             }
         }
 
-        scene->AddComponent<impala::SpriteRenderer>(entity);
-        auto spriteRenderer = scene->GetComponent<impala::SpriteRenderer>(entity);
-        spriteRenderer->sprite = sprite;
+        auto renderer = scene->AddComponent<impala::SpriteRenderer>(entity);
+        renderer.sprite = sprite;
 
         PlayerInput input(gameContext->keyboard, dzone::KEYBOARD_MAPS[_players.size()],
                           gameContext->gamepads);
