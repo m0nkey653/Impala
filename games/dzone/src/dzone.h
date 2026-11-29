@@ -5,6 +5,10 @@
 #include "impala/game.h"
 #include "impala/scene.h"
 #include "player_collection.h"
+#include "systems/collision_system.h"
+#include "systems/lifetime_system.h"
+#include "systems/movement_system.h"
+#include "systems/weapons_system.h"
 #include "version.h"
 
 namespace dzone {
@@ -27,5 +31,9 @@ namespace dzone {
     private:
         impala::IScene* _activeScene = nullptr;
         PlayerCollection _players;
+        MovementSystem _movementSystem;
+        WeaponsSystem _weaponsSystem;
+        LifetimeSystem _lifetimeSystem;
+        CollisionSystem _collisionSystem;
     };
 } // namespace dzone

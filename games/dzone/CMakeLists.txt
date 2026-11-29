@@ -13,6 +13,7 @@ add_executable(dzone src/impala_entry.cpp
     src/systems/movement_system.cpp
     src/systems/weapons_system.cpp
     src/systems/lifetime_system.cpp
+    src/systems/collision_system.cpp
     )
 
 # Each game gets its own folder so assets don't collide
