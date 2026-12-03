@@ -182,7 +182,7 @@ namespace impala {
             return entities;
         }
 
-        template <typename... Ts> bool EntityHasComponents(EntityHandle entity) {
+        template <typename... Ts> bool EntityHasComponents(EntityHandle entity) const {
             std::bitset<64> required;
             ((required.set(detail::ComponentTypeId<Ts>())), ...);
             return EntityHasComponentsInternal(entity, required);
@@ -210,7 +210,8 @@ namespace impala {
         AddPoolInternal(uint32_t typeId, std::unique_ptr<detail::IComponentPool> pool) = 0;
 
         virtual void SetComponentBitInternal(EntityHandle entity, uint32_t typeId) = 0;
-        virtual bool EntityHasComponentsInternal(EntityHandle entity, std::bitset<64> required) = 0;
+        virtual bool EntityHasComponentsInternal(EntityHandle entity,
+                                                 std::bitset<64> required) const = 0;
         virtual void GetEntitiesWithMaskInternal(std::bitset<64> required,
                                                  std::vector<EntityHandle>& out) = 0;
 

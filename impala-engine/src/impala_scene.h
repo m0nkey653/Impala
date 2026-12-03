@@ -58,7 +58,8 @@ namespace impala {
         void UnlinkEntity(EntityHandle child) override;
 
     protected:
-        bool EntityHasComponentsInternal(EntityHandle entity, std::bitset<64> required) override;
+        bool EntityHasComponentsInternal(EntityHandle entity,
+                                         std::bitset<64> required) const override;
         void GetEntitiesWithMaskInternal(std::bitset<64> required,
                                          std::vector<EntityHandle>& out) override;
         void TeleportEntity(EntityHandle entity, math::Vec2 position, float rotation) override;

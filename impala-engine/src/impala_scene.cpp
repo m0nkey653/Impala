@@ -298,7 +298,8 @@ namespace impala {
         _destroyedEntities.clear();
     }
 
-    bool ImpalaScene::EntityHasComponentsInternal(EntityHandle entity, std::bitset<64> required) {
+    bool ImpalaScene::EntityHasComponentsInternal(EntityHandle entity,
+                                                  std::bitset<64> required) const {
         if (!IsAlive(entity)) {
             return false;
         }
