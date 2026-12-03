@@ -2,7 +2,6 @@
 #include "cassert"
 #include "impala/physics.h"
 #include "impala/transform.h"
-#include <concepts>
 
 namespace impala {
 
