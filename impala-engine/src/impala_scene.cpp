@@ -310,8 +310,9 @@ namespace impala {
     void ImpalaScene::GetEntitiesWithMaskInternal(std::bitset<64> required,
                                                   std::vector<EntityHandle>& out) {
         for (auto& entity : _entities) {
-            if (!entity.isActive)
+            if (!entity.isActive) {
                 continue;
+            }
             if ((entity.componentMask & required) == required) {
                 EntityHandle handle{entity.id, entity.generation};
                 out.push_back(handle);
@@ -341,8 +342,9 @@ namespace impala {
         }
 
         auto* transform = GetComponent<Transform2d>(entity);
-        if (transform)
+        if (transform) {
             transform->rotation = rotation;
+        }
     }
 
     const Transform2d* ImpalaScene::GetWorldTransform(EntityHandle entity) {

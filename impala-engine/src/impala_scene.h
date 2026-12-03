@@ -56,6 +56,12 @@ namespace impala {
         bool IsAlive(EntityHandle entity) const override;
         void LinkEntity(EntityHandle parent, EntityHandle child) override;
         void UnlinkEntity(EntityHandle child) override;
+        bool IsBeingDestroyed(EntityHandle entity) const {
+            if (!IsAlive(entity)) {
+                return false;
+            }
+            return _entities[entity.id].isBeingDestroyed;
+        }
 
     protected:
         bool EntityHasComponentsInternal(EntityHandle entity,

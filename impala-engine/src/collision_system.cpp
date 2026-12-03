@@ -75,10 +75,17 @@ namespace impala {
         }
 
         for (size_t i = 0; i < entities.size(); ++i) {
-            auto& entry = GetCollisionEntry(i, scene, entities[i]);
+            if (scene->IsBeingDestroyed(entities[i])) {
+                continue;
+            }
+            GetCollisionEntry(i, scene, entities[i]);
+        }
 
-            for (size_t j = i + 1; j < entities.size(); ++j) {
-                auto& otherEntry = GetCollisionEntry(j, scene, entities[j]);
+        for (size_t i = 0; i < _collisionEntries.size(); ++i) {
+            auto& entry = _collisionEntries[i];
+
+            for (size_t j = i + 1; j < _collisionEntries.size(); ++j) {
+                auto& otherEntry = _collisionEntries[j];
 
                 // skip if the collision layers do not match
                 if (!collision_system::CanCollideWith(&entry, &otherEntry)) {
