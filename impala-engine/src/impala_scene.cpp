@@ -298,6 +298,14 @@ namespace impala {
         _destroyedEntities.clear();
     }
 
+    bool ImpalaScene::EntityHasComponentsInternal(EntityHandle entity, std::bitset<64> required) {
+        if (!IsAlive(entity)) {
+            return false;
+        }
+        auto e = &_entities[entity.id];
+        return (e->componentMask & required) == required;
+    }
+
     void ImpalaScene::GetEntitiesWithMaskInternal(std::bitset<64> required,
                                                   std::vector<EntityHandle>& out) {
         for (auto& entity : _entities) {

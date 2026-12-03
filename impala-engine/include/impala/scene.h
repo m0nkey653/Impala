@@ -161,6 +161,14 @@ namespace impala {
             return AddComponent<T>(entity, T{});
         }
 
+        template <Component T> bool TryAddComponent(EntityHandle entity) {
+            if (!IsAlive(entity) || EntityHasComponents<T>(entity)) {
+                return false;
+            }
+            AddComponent<T>(entity, T{});
+            return true;
+        }
+
         template <Component T> T* GetComponent(EntityHandle entity) {
             auto* pool = GetPool<T>();
             return pool ? pool->Get(entity) : nullptr;
@@ -172,6 +180,12 @@ namespace impala {
             std::vector<EntityHandle> entities;
             GetEntitiesWithMaskInternal(required, entities);
             return entities;
+        }
+
+        template <typename... Ts> bool EntityHasComponents(EntityHandle entity) {
+            std::bitset<64> required;
+            ((required.set(detail::ComponentTypeId<Ts>())), ...);
+            return EntityHasComponentsInternal(entity, required);
         }
 
         virtual EntityHandle CreateEntity(const char* name) = 0;
@@ -196,7 +210,7 @@ namespace impala {
         AddPoolInternal(uint32_t typeId, std::unique_ptr<detail::IComponentPool> pool) = 0;
 
         virtual void SetComponentBitInternal(EntityHandle entity, uint32_t typeId) = 0;
-
+        virtual bool EntityHasComponentsInternal(EntityHandle entity, std::bitset<64> required) = 0;
         virtual void GetEntitiesWithMaskInternal(std::bitset<64> required,
                                                  std::vector<EntityHandle>& out) = 0;
 
