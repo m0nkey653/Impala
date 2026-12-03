@@ -6,6 +6,7 @@
 #include "impala/scene.h"
 #include "player_collection.h"
 #include "systems/collision_system.h"
+#include "systems/destruction_system.h"
 #include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
 #include "systems/weapons_system.h"
@@ -35,5 +36,6 @@ namespace dzone {
         WeaponsSystem _weaponsSystem;
         LifetimeSystem _lifetimeSystem;
         CollisionSystem _collisionSystem;
+        DestructionSystem _destructionSystem;
     };
 } // namespace dzone

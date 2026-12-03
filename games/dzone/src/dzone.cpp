@@ -4,6 +4,7 @@
 #include "impala/log.h"
 #include "impala/physics.h"
 #include "impala/sprite.h"
+#include "systems/destruction_system.h"
 #include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
 #include "systems/weapons_system.h"
@@ -54,11 +55,13 @@ namespace dzone {
         _movementSystem.Update(dt, _activeScene, context);
         _weaponsSystem.Update(dt, _activeScene, context);
         _lifetimeSystem.Update(_activeScene, dt);
+        _destructionSystem.Update(_activeScene);
     }
 
     void DzoneGame::OnCollisions(impala::IScene* scene,
                                  const std::span<impala::Collision2d>& collisions) {
         _collisionSystem.Update(scene, collisions);
+        _destructionSystem.Update(scene);
     }
 
     void DzoneGame::Update(impala::GameContext* context, float dt) {}

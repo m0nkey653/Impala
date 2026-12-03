@@ -20,11 +20,11 @@ namespace dzone {
                            "Collision detected between entities {} and {}", a, b);
         auto destroyA = scene->GetComponent<DestroyOnCollision>(a);
         if (destroyA) {
-            scene->DestroyEntity(a);
+            scene->TryAddComponent<Destroying>(a);
         }
         auto destroyB = scene->GetComponent<DestroyOnCollision>(b);
         if (destroyB) {
-            scene->DestroyEntity(b);
+            scene->TryAddComponent<Destroying>(b);
         }
         auto healthA = scene->GetComponent<Health>(a);
         auto damageA = scene->GetComponent<Damage>(a);
@@ -47,7 +47,7 @@ namespace dzone {
                                "Entity {} took damage: {} - Health: {}", a, damageB->amount,
                                healthA->current);
             if (healthA->current <= 0) {
-                scene->DestroyEntity(a);
+                scene->TryAddComponent<Destroying>(a);
             }
         }
         if (healthB && damageA) {
@@ -63,7 +63,7 @@ namespace dzone {
                                "Entity {} took damage: {} - Health: {}", b, damageA->amount,
                                healthB->current);
             if (healthB->current <= 0) {
-                scene->DestroyEntity(b);
+                scene->TryAddComponent<Destroying>(b);
             }
         }
     }

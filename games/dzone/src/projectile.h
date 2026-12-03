@@ -17,6 +17,7 @@ namespace dzone {
         bool destroyOnCollision = false;
         impala::ColliderShape colliderShape = {};
         const char* spriteName = nullptr;
+        const char* spawnSpriteOnDestroy = nullptr;
     };
 
     constexpr ProjectileBluePrint Laser() {
@@ -34,6 +35,7 @@ namespace dzone {
             .colliderShape = {.offset = {0, -19.2f},
                               .shape = impala::CircleCollider{.radius = 4.0f}},
             .spriteName = KENNEY_SPACE_SHOOTER_LASER_BLUE_01,
+            .spawnSpriteOnDestroy = KENNEY_SPACE_SHOOTER_LASER_BLUE_01,
         };
     };
 

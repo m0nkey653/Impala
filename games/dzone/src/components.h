@@ -66,6 +66,15 @@ namespace dzone {
         int activeSecondary = -1;      // -1 = none equipped
     };
 
+    struct Destroying {};
+
     struct DestroyOnCollision {};
+
+    struct SpawnSpriteOnDestroy {
+        char* spritePath = nullptr;
+        float fadeIn = 0;
+        float fadeOut = 0;
+        bool childToEntity = false;
+    };
 
 } // namespace dzone

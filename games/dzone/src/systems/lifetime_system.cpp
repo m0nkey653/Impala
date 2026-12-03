@@ -14,7 +14,7 @@ namespace dzone {
             if (lifetime->remaining <= 0.0f) {
                 impala::log::Debug(impala::log::LogCategory::Engine,
                                    "Entity {} has expired and will be destroyed", entity);
-                scene->DestroyEntity(entity);
+                scene->TryAddComponent<Destroying>(entity);
             }
         }
     }
