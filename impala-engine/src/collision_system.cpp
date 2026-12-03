@@ -36,12 +36,8 @@ namespace impala {
         return ws;
     }
 
-    collision_system::CollisionEntry&
-    CollisionSystem::GetCollisionEntry(int index, impala::ImpalaScene* scene, EntityHandle entity) {
-
-        if (index < _collisionEntries.size()) {
-            return _collisionEntries[index];
-        }
+    void CollisionSystem::AddCollisionEntry(int index, impala::ImpalaScene* scene,
+                                            EntityHandle entity) {
 
         auto wt = scene->GetComponent<impala::WorldTransform2d>(entity);
         auto c = scene->GetComponent<impala::Collider>(entity);
@@ -58,8 +54,6 @@ namespace impala {
             _worldShapes.push_back(TransformCollider(wt, c->colliders[i]));
         }
         _collisionEntries.push_back(entry);
-
-        return _collisionEntries.back();
     }
 
     std::span<Collision2d> CollisionSystem::CalculateCollisions(impala::ImpalaScene* scene) {
@@ -78,13 +72,15 @@ namespace impala {
             if (scene->IsBeingDestroyed(entities[i])) {
                 continue;
             }
-            GetCollisionEntry(i, scene, entities[i]);
+            AddCollisionEntry(i, scene, entities[i]);
         }
 
         for (size_t i = 0; i < _collisionEntries.size(); ++i) {
             auto& entry = _collisionEntries[i];
 
+            bool breakLoop = false;
             for (size_t j = i + 1; j < _collisionEntries.size(); ++j) {
+
                 auto& otherEntry = _collisionEntries[j];
 
                 // skip if the collision layers do not match
@@ -119,9 +115,13 @@ namespace impala {
                             // Jump out of the inner loop since we found a collision for this shape
                             // pair when RigidBody collisions - we'll get the deepest contact for
                             // these collisions
+                            breakLoop = true;
                             break;
                         }
                     }
+                }
+                if (breakLoop) {
+                    break;
                 }
             }
         }

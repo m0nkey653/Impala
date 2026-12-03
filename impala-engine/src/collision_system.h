@@ -96,8 +96,7 @@ namespace impala {
         std::span<Collision2d> CalculateCollisions(impala::ImpalaScene* scene);
 
     private:
-        collision_system::CollisionEntry& GetCollisionEntry(int index, impala::ImpalaScene* scene,
-                                                            EntityHandle entity);
+        void AddCollisionEntry(int index, impala::ImpalaScene* scene, EntityHandle entity);
         static collision_system::WorldShape TransformCollider(const WorldTransform2d* wt,
                                                               const ColliderShape& c);
 
