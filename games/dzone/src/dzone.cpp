@@ -27,13 +27,14 @@ namespace dzone {
         auto testPanel = _activeScene->CreateEntity("test-panel", testCanvas);
         auto& testPanelTransform = _activeScene->AddComponent<impala::UiTransform>(testPanel);
         testPanelTransform.position = {0.0f, 0.0f};
-        testPanelTransform.size = {600.0f, 600.0f};
+        testPanelTransform.size = {static_cast<float>(context->window->GetScreenSize().x) / 16,
+                                   static_cast<float>(context->window->GetScreenSize().y) / 2};
         auto testUiImageEntity = _activeScene->CreateEntity("test-ui-image", testPanel);
         auto& testUiImageTransform =
             _activeScene->AddComponent<impala::UiTransform>(testUiImageEntity);
         testUiImageTransform.position = {0.0f, 0.0f};
-        testUiImageTransform.size = {100.0f, 100.0f};
         auto& testUiImage = _activeScene->AddComponent<impala::UiImage>(testUiImageEntity);
+        testUiImage.color = {1.0f, 1.0f, 1.0f, 0.5f};
         auto buttonBlueSprite = assetDataBase->GetSprite(KENNEY_SPACE_SHOOTER_BUTTON_BLUE);
         testUiImage.sprite = buttonBlueSprite;
         testUiImage.mode = impala::UiImageMode::Sliced9;
