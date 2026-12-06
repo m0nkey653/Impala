@@ -4,6 +4,7 @@
 #include "impala/log.h"
 #include "impala/physics.h"
 #include "impala/sprite.h"
+#include "impala/ui.h"
 #include "systems/destruction_system.h"
 #include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
@@ -18,6 +19,26 @@ namespace dzone {
         assetDataBase->AddSpriteAtlas(dzone::KENNEY_SPACE_SHOOTER_SPRITE_ATLAS);
 
         _activeScene = context->sceneManager->CreateScene();
+
+        // test of loading a sliced sprite
+        auto testCanvas = _activeScene->CreateEntity("test-panel");
+        auto& testCanvasComponent = _activeScene->AddComponent<impala::Canvas>(testCanvas);
+        testCanvasComponent.type = impala::CanvasType::Overlay;
+        auto testPanel = _activeScene->CreateEntity("test-panel", testCanvas);
+        auto& testPanelTransform = _activeScene->AddComponent<impala::UiTransform>(testPanel);
+        testPanelTransform.position = {0.0f, 0.0f};
+        testPanelTransform.size = {600.0f, 600.0f};
+        auto testUiImageEntity = _activeScene->CreateEntity("test-ui-image", testPanel);
+        auto& testUiImageTransform =
+            _activeScene->AddComponent<impala::UiTransform>(testUiImageEntity);
+        testUiImageTransform.position = {0.0f, 0.0f};
+        testUiImageTransform.size = {100.0f, 100.0f};
+        auto& testUiImage = _activeScene->AddComponent<impala::UiImage>(testUiImageEntity);
+        auto buttonBlueSprite = assetDataBase->GetSprite(KENNEY_SPACE_SHOOTER_BUTTON_BLUE);
+        testUiImage.sprite = buttonBlueSprite;
+        testUiImage.mode = impala::UiImageMode::Sliced9;
+        testUiImage.slice9Border = {13, 13, 13, 13};
+
         auto& p1 = _players.AddPlayer("Player 1", context, _activeScene);
         p1.TeleportPositionAndRotation({200.0f, 200.0f}, 120.0f, _activeScene);
 
