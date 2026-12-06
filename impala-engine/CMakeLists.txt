@@ -30,6 +30,7 @@ add_library(impala_engine STATIC
     src/collision_system.h
     src/collision_system.cpp
     include/impala/ui.h
+    src/window.h
 )
 add_library(Impala::Engine ALIAS impala_engine)
 

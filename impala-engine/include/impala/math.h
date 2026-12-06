@@ -22,6 +22,11 @@ namespace impala::math {
         float y = 0;
     };
 
+    struct Vec2Int {
+        uint32_t x = 0;
+        uint32_t y = 0;
+    };
+
     constexpr Vec2 operator+(const Vec2& lhs, const Vec2& rhs) {
         return Vec2{lhs.x + rhs.x, lhs.y + rhs.y};
     }

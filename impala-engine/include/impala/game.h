@@ -18,6 +18,12 @@ namespace impala {
         virtual ~IGameRenderer3D() = default;
     };
 
+    class IWindow {
+    public:
+        virtual ~IWindow() = default;
+        virtual impala::math::Vec2Int GetScreenSize() const = 0;
+    };
+
     typedef union GameEvent {
 
     } GameEvent;
@@ -29,6 +35,7 @@ namespace impala {
         IAssetDataBase* assetDataBase;
         IGamepadCollection* gamepads;
         IKeyboard* keyboard;
+        IWindow* window;
     };
 
     struct GameInfo {

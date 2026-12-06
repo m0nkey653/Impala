@@ -8,11 +8,12 @@
 #include "physics_system.h"
 #include "renderer.h"
 #include "scene_manager.h"
+#include "window.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <cassert>
 
-static SDL_Window* window = nullptr;
+static std::unique_ptr<impala::Window> sdlWindow;
 static std::unique_ptr<impala::Renderer> sdlRenderer;
 static std::unique_ptr<impala::IGame> impalaGame;
 static std::unique_ptr<impala::AssetDatabase> assetDb;
@@ -47,11 +48,14 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
 
     {
         SDL_Renderer* renderer = nullptr;
+        SDL_Window* window = nullptr;
         if (!SDL_CreateWindowAndRenderer(impalaGame->GetGameInfo().name, 1920, 1080,
                                          SDL_WINDOW_RESIZABLE, &window, &renderer)) {
             SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
             return SDL_APP_FAILURE;
         }
+        sdlWindow = std::make_unique<impala::Window>(window);
+        sdlRenderer = std::make_unique<impala::Renderer>(renderer);
         auto surface = SDL_LoadSurface(impalaGame->GetGameInfo().iconPath);
         if (surface) {
             SDL_SetWindowIcon(window, surface);
@@ -60,7 +64,6 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
             impala::log::Warn(impala::log::LogCategory::Engine, "Failed to load window icon: {}",
                               SDL_GetError());
         }
-        sdlRenderer = std::make_unique<impala::Renderer>(renderer);
     }
 
     SDL_SetRenderLogicalPresentation(sdlRenderer->Get(), 1920, 1080,
@@ -77,6 +80,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[]) {
     context.sceneManager = sceneManager.get();
     context.gamepads = gamepadCollection.get();
     context.keyboard = keyboard.get();
+    context.window = sdlWindow.get();
 
     impala::log::Debug(impala::log::LogCategory::Engine, "Calling init on game: {}",
                        impalaGame->GetGameInfo().name);
