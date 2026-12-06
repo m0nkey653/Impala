@@ -69,6 +69,12 @@ namespace impala {
 
             auto sprite = assetDatabase->GetSprite(r->sprite);
             auto texture = assetDatabase->GetTexture(sprite.textureHandle);
+            assert(texture && "Failed to get texture for sprite");
+            if (!texture) {
+                impala::log::Error(impala::log::LogCategory::Engine,
+                                   "Texture not found for sprite: {}", sprite.textureHandle);
+                continue;
+            }
 
             SDL_FRect srcRect = sprite.rect.ToSDLFRect();
             auto p = r->pivot.value_or(sprite.pivot);
@@ -148,7 +154,19 @@ namespace impala {
             auto s = uiImage->sprite;
             auto sprite = assetDatabase->GetSprite(s);
             auto texture = assetDatabase->GetTexture(sprite.textureHandle);
+            assert(texture && "Failed to get texture for sprite");
+            if (!texture) {
+                impala::log::Error(impala::log::LogCategory::Engine,
+                                   "Texture not found for sprite: {}", sprite.textureHandle);
+                continue;
+            }
+
             SDL_FRect srcRect = sprite.rect.ToSDLFRect();
+
+            if (uiImage->color.a < 1.0f) {
+                SDL_SetTextureAlphaModFloat(texture->GetTexture(), uiImage->color.a);
+            }
+
             bool result = true;
             switch (uiImage->mode) {
             case impala::UiImageMode::Stretch: {
@@ -197,6 +215,9 @@ namespace impala {
             if (!result) {
                 impala::log::Error(impala::log::LogCategory::Engine,
                                    "Failed to render UI texture: {}", SDL_GetError());
+            }
+            if (uiImage->color.a < 1.0f) {
+                SDL_SetTextureAlphaModFloat(texture->GetTexture(), 1.0f);
             }
         }
     }
