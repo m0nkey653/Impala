@@ -65,6 +65,8 @@ namespace impala {
             return _entities[entity.id].isBeingDestroyed;
         }
 
+        const std::vector<EntityHandle>& GetUiOrder() const { return _uiOrder; }
+
     protected:
         bool EntityHasComponentsInternal(EntityHandle entity,
                                          std::bitset<64> required) const override;

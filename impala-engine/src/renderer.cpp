@@ -128,18 +128,76 @@ namespace impala {
     void Renderer::RenderCanvases(impala::ImpalaScene* scene, impala::AssetDatabase* assetDatabase,
                                   float alpha) {
         // Implement canvas rendering logic here
-        auto entities = scene->GetEntitiesWithComponents<impala::UiTransform, impala::UiImage>();
-        for (auto entity : entities) {
-            auto uiTransform = scene->GetComponent<impala::UiTransform>(entity);
+        auto& uiOrder = scene->GetUiOrder();
+        for (size_t i = 0; i < uiOrder.size(); i++) {
+            auto entity = uiOrder[i];
+            if (!scene->EntityHasComponents<impala::ScreenUiTransform, impala::UiImage>(entity))
+                continue;
+
+            // impala::log::Debug(impala::log::LogCategory::Engine, "Rendering UI entity: {}",
+            //                    entity.id);
+            auto screenTransform = scene->GetComponent<impala::ScreenUiTransform>(entity);
             auto uiImage = scene->GetComponent<impala::UiImage>(entity);
-            assert(uiTransform && uiImage &&
+            assert(screenTransform && uiImage &&
                    "UiTransform and UiImage components should not be null");
 
-            if (!uiTransform || !uiImage) {
+            if (!screenTransform || !uiImage) {
                 continue;
             }
 
-            // Render UI elements here using uiTransform
+            auto s = uiImage->sprite;
+            auto sprite = assetDatabase->GetSprite(s);
+            auto texture = assetDatabase->GetTexture(sprite.textureHandle);
+            SDL_FRect srcRect = sprite.rect.ToSDLFRect();
+            bool result = true;
+            switch (uiImage->mode) {
+            case impala::UiImageMode::Stretch: {
+                auto c = scene->GetComponent<Child>(entity);
+                auto p = c->parent;
+                auto pt = scene->GetComponent<impala::ScreenUiTransform>(p);
+                SDL_FRect dstRect = {screenTransform->position.x, screenTransform->position.y,
+                                     static_cast<float>(pt->size.x),
+                                     static_cast<float>(pt->size.y)};
+                result =
+                    SDL_RenderTexture(_renderer.get(), texture->GetTexture(), &srcRect, &dstRect);
+                break;
+            }
+            case impala::UiImageMode::Sliced9: {
+                auto c = scene->GetComponent<Child>(entity);
+                assert(c && "Child component should not be null");
+                auto p = c->parent;
+                assert(p != EntityHandle::Invalid() && "Parent entity should not be invalid");
+                auto pt = scene->GetComponent<impala::ScreenUiTransform>(p);
+                assert(pt && "Parent ScreenUiTransform should not be null");
+                SDL_FRect dstRect = {screenTransform->position.x, screenTransform->position.y,
+                                     static_cast<float>(pt->size.x),
+                                     static_cast<float>(pt->size.y)};
+                result = SDL_RenderTexture9Grid(
+                    _renderer.get(), texture->GetTexture(), &srcRect, uiImage->slice9Border.left,
+                    uiImage->slice9Border.right, uiImage->slice9Border.top,
+                    uiImage->slice9Border.bottom, 1.0f, &dstRect);
+
+                // impala::log::Debug(
+                //     impala::log::LogCategory::Engine,
+                //     "Rendering 9-sliced UI entity: {} - srcRect={} {} {} {} dstRect={} {} {} {}",
+                //     entity, srcRect.x, srcRect.y, srcRect.w, srcRect.h, dstRect.x, dstRect.y,
+                //     dstRect.w, dstRect.h);
+                break;
+            }
+            case impala::UiImageMode::Simple: {
+                SDL_FRect dstRect = {screenTransform->position.x, screenTransform->position.y,
+                                     static_cast<float>(sprite.rect.width),
+                                     static_cast<float>(sprite.rect.height)};
+                result =
+                    SDL_RenderTexture(_renderer.get(), texture->GetTexture(), &srcRect, &dstRect);
+                break;
+            }
+            }
+
+            if (!result) {
+                impala::log::Error(impala::log::LogCategory::Engine,
+                                   "Failed to render UI texture: {}", SDL_GetError());
+            }
         }
     }
 

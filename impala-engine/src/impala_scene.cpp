@@ -9,9 +9,13 @@ namespace impala {
 
     void ImpalaScene::OnComponentAddedInternal(EntityHandle entity, uint32_t typeId) {
         if (typeId == detail::ComponentTypeId<Transform2d>()) {
-            AddComponent<WorldTransform2d>(entity);
-            AddComponent<PreviousTransform2d>(entity);
+            TryAddComponent<WorldTransform2d>(entity);
+            TryAddComponent<PreviousTransform2d>(entity);
             _transform2dOrder.push_back(entity);
+        }
+        if (typeId == detail::ComponentTypeId<UiTransform>()) {
+            TryAddComponent<ScreenUiTransform>(entity);
+            _uiDirty = true;
         }
     }
 
@@ -29,17 +33,12 @@ namespace impala {
         return EntityHandle{entity.id, entity.generation};
     }
     EntityHandle ImpalaScene::CreateEntity(const char* name, EntityHandle parent) {
-        for (size_t i = 0; i < _entities.size(); ++i) {
-            auto e = &_entities[i];
-            if (!e->isActive) {
-                e->isActive = true;
-                return EntityHandle{e->id, e->generation};
-            }
+        auto handle = CreateEntity(name);
+
+        if (parent != EntityHandle::Invalid()) {
+            LinkEntity(parent, handle);
         }
-        Entity entity{
-            .id = static_cast<uint32_t>(_entities.size()), .generation = 0, .isActive = true};
-        _entities.push_back(entity);
-        return EntityHandle{entity.id, entity.generation};
+        return handle;
     }
 
     EntityHandle ImpalaScene::CreateEntity(const char* name, math::Vec2 position, float rotation) {
@@ -406,8 +405,8 @@ namespace impala {
         // assure component pools are ordered before computing world transforms
         OrderTransform2dComponentPool();
 
-        for (size_t i = 0; i < this->_transform2dOrder.size(); i++) {
-            auto entity = this->_transform2dOrder[i];
+        for (size_t i = 0; i < _transform2dOrder.size(); i++) {
+            auto entity = _transform2dOrder[i];
 
             auto t = GetComponent<impala::Transform2d>(entity);
             auto w = GetComponent<impala::WorldTransform2d>(entity);
@@ -434,6 +433,38 @@ namespace impala {
                 }
             } else {
                 w->transform = *t;
+            }
+        }
+    }
+
+    void ImpalaScene::ComputeScreenUiTransforms() {
+        OrderUiComponentPool();
+
+        for (size_t i = 0; i < _uiOrder.size(); i++) {
+            auto entity = _uiOrder[i];
+            // Compute screen UI transforms for the entity here
+
+            auto t = GetComponent<impala::UiTransform>(entity);
+            auto s = GetComponent<impala::ScreenUiTransform>(entity);
+            assert(t && s && "Entity with UiTransform is missing ScreenUiTransform component");
+            if (!t || !s) {
+                continue; // skip entities missing required components
+            }
+            if (const auto* c = GetComponent<Child>(entity)) {
+                auto pw = GetComponent<ScreenUiTransform>(c->parent);
+                // some parents are canvas roots and may not have ScreenUiTransform component
+                if (pw) {
+                    // Compute screen UI transform relative to parent
+                    s->position = pw->position + t->position;
+                    s->size = t->size;
+                } else {
+                    // Parent is missing ScreenUiTransform, fallback to local transform
+                    s->position = t->position;
+                    s->size = t->size;
+                }
+            } else {
+                s->position = t->position;
+                s->size = t->size;
             }
         }
     }

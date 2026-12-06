@@ -176,6 +176,7 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
 
     // compute world transform for all entities before rendering
     activeScene->ComputeWorldTransforms();
+    activeScene->ComputeScreenUiTransforms();
 
     // render pass
     sdlRenderer->RenderFrame(activeScene, assetDb.get(), alpha);
