@@ -33,6 +33,9 @@ namespace impala {
         void RenderWorldSprites(impala::ImpalaScene* scene, impala::AssetDatabase* assetDatabase,
                                 float alpha);
 
+        void RenderCanvases(impala::ImpalaScene* scene, impala::AssetDatabase* assetDatabase,
+                            float alpha);
+
         void RenderPresent();
 
     private:

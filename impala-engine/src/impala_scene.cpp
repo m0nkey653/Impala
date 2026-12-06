@@ -1,6 +1,7 @@
 #include "impala_scene.h"
 #include "impala/log.h"
 #include "impala/transform.h"
+#include "impala/ui.h"
 #include "physics_system.h"
 #include <cassert>
 
@@ -120,7 +121,8 @@ namespace impala {
             p.lastChild = child;
         }
         p.childCount++;
-        _entitiesDirty = true;
+        _transform2dDirty = true;
+        _uiDirty = true;
     }
 
     void ImpalaScene::UnlinkEntity(EntityHandle child) {
@@ -190,20 +192,22 @@ namespace impala {
         c->parent = EntityHandle::Invalid();
         c->prevSibling = EntityHandle::Invalid();
         c->nextSibling = EntityHandle::Invalid();
-        _entitiesDirty = true;
+        _transform2dDirty = true;
+        _uiDirty = true;
     }
 
-    void ImpalaScene::OrderComponentPools() {
-        if (!_entitiesDirty) {
+    void ImpalaScene::OrderTransform2dComponentPool() {
+        if (!_transform2dDirty) {
             return;
         }
 
         _transform2dOrder.clear();
 
-        auto parentEntity = GetEntitiesWithComponents<impala::WorldTransform2d>();
-        _transform2dOrder.reserve(parentEntity.size());
+        auto entities = GetEntitiesWithComponents<impala::WorldTransform2d>();
+        // get counts based on Transform2ds
+        _transform2dOrder.reserve(entities.size());
 
-        for (auto& entity : parentEntity) {
+        for (auto& entity : entities) {
             // Perform any necessary ordering logic for each entity here
             if (!GetComponent<Child>(entity)) {
                 // i am a root entity (no child component)
@@ -221,7 +225,45 @@ namespace impala {
                 }
             }
         }
-        _entitiesDirty = false;
+        _transform2dDirty = false;
+    }
+
+    void ImpalaScene::PushChildrenToStackReversed(Parent* parent) {
+        auto child = parent ? parent->lastChild : EntityHandle::Invalid();
+        while (child != EntityHandle::Invalid()) {
+            _orderScratch.push_back(child);
+            const auto* c = GetComponent<Child>(child);
+            child = c ? c->prevSibling : EntityHandle::Invalid();
+        }
+    }
+
+    void ImpalaScene::OrderUiComponentPool() {
+        if (!_uiDirty) {
+            return;
+        }
+
+        _uiOrder.clear();
+
+        auto canvases = GetEntitiesWithComponents<impala::Canvas>();
+        // get count based on UiTransforms
+        _uiOrder.reserve(ComponentCount<UiTransform>());
+
+        for (auto& canvas : canvases) {
+            // Canvases are always root elements
+            // but the can be children to worldTransforms like a ship
+            auto parent = GetComponent<Parent>(canvas);
+            PushChildrenToStackReversed(parent);
+            while (!_orderScratch.empty()) {
+                auto entity = _orderScratch.back();
+                _orderScratch.pop_back();
+                if (EntityHasComponents<UiTransform>(entity)) {
+                    _uiOrder.push_back(entity);
+                }
+                parent = GetComponent<Parent>(entity);
+                PushChildrenToStackReversed(parent);
+            }
+        }
+        _uiDirty = false;
     }
 
     void ImpalaScene::DestroyEntity(EntityHandle entity) {
@@ -236,7 +278,8 @@ namespace impala {
 
     void ImpalaScene::FlushDestroyedEntities() {
         if (!_destroyedEntities.empty()) {
-            _entitiesDirty = true;
+            _transform2dDirty = true;
+            _uiDirty = true;
         }
         // traverse all children of destroyed entities to be destroyed as well
         for (size_t i = 0; i < _destroyedEntities.size(); ++i) {
@@ -361,7 +404,7 @@ namespace impala {
 
     void ImpalaScene::ComputeWorldTransforms() {
         // assure component pools are ordered before computing world transforms
-        OrderComponentPools();
+        OrderTransform2dComponentPool();
 
         for (size_t i = 0; i < this->_transform2dOrder.size(); i++) {
             auto entity = this->_transform2dOrder[i];
@@ -374,9 +417,8 @@ namespace impala {
             }
             if (const auto* c = GetComponent<Child>(entity)) {
                 auto pw = GetComponent<WorldTransform2d>(c->parent);
-                assert(
-                    pw &&
-                    "Child entity has a parent but parent is missing WorldTransform2d component");
+                assert(pw && "Child entity has a parent but parent is missing WorldTransform2d "
+                             "component");
                 if (pw) {
                     if (pw->transform.rotation != 0.0f) {
                         w->transform.position = impala::math::RotateAroundPointDegrees(

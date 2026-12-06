@@ -24,6 +24,12 @@ namespace impala {
         impala::math::Vec2 size;
     };
 
+    struct ScreenUiTransform {
+        // relative to the top left of the screen (0, 0)
+        impala::math::Vec2 position;
+        impala::math::Vec2 size;
+    };
+
     enum class UiImageMode { Simple, Stretch, Sliced9 };
     struct Slice9Border {
         float left = 0.0f;

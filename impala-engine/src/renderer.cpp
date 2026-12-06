@@ -4,6 +4,7 @@
 #include "impala/math.h"
 #include "impala/sprite.h"
 #include "impala/transform.h"
+#include "impala/ui.h"
 #include "impala_scene.h"
 #include "physics_system.h"
 #include "texture.h"
@@ -124,12 +125,31 @@ namespace impala {
         }
     }
 
+    void Renderer::RenderCanvases(impala::ImpalaScene* scene, impala::AssetDatabase* assetDatabase,
+                                  float alpha) {
+        // Implement canvas rendering logic here
+        auto entities = scene->GetEntitiesWithComponents<impala::UiTransform, impala::UiImage>();
+        for (auto entity : entities) {
+            auto uiTransform = scene->GetComponent<impala::UiTransform>(entity);
+            auto uiImage = scene->GetComponent<impala::UiImage>(entity);
+            assert(uiTransform && uiImage &&
+                   "UiTransform and UiImage components should not be null");
+
+            if (!uiTransform || !uiImage) {
+                continue;
+            }
+
+            // Render UI elements here using uiTransform
+        }
+    }
+
     void Renderer::RenderFrame(impala::ImpalaScene* scene, impala::AssetDatabase* assetDatabase,
                                float alpha) {
         SDL_SetRenderDrawColor(_renderer.get(), 0, 0, 0, 255);
         SDL_RenderClear(_renderer.get());
 
         RenderWorldSprites(scene, assetDatabase, alpha);
+        RenderCanvases(scene, assetDatabase, alpha);
     }
 
     void Renderer::RenderPresent() {

@@ -35,6 +35,7 @@ namespace impala {
         public:
             virtual ~IComponentPool() = default;
             virtual void Remove(EntityHandle entity) = 0;
+            virtual size_t Count() const = 0;
         };
 
         template <Component T> class ComponentPool final : public IComponentPool {
@@ -107,9 +108,10 @@ namespace impala {
                 _entityToSlot[entity.id] = INVALID_SLOT;
             }
 
+            size_t Count() const override { return _slotToEntity.size(); }
+
         private:
             static constexpr uint32_t INVALID_SLOT = UINT32_MAX;
-            size_t Count() const { return _slotToEntity.size(); }
 
             static constexpr size_t TARGET_PAGE_BYTES = 16 * 1024;
             static constexpr size_t PAGE_SIZE =

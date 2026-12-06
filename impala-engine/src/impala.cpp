@@ -139,7 +139,7 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
     while (fixedAccumulator >= FIXED_TIMESTEP) {
         activeScene->SavePreviousTransforms(activeScene);
         impalaGame->FixedUpdate(&context, FIXED_TIMESTEP);
-        activeScene->OrderComponentPools();
+        activeScene->OrderTransform2dComponentPool();
 
         // physics simulation -> move/rotate transforms with Velocity
         physicsSystem->ApplyVelocity(activeScene, FIXED_TIMESTEP);
@@ -170,6 +170,9 @@ SDL_AppResult SDL_AppIterate(void* appstate) {
     // flush frame gamepad/keyboard states
     gamepadCollection->PostUpdate();
     keyboard->PostUpdate();
+
+    // update UI component order before computing world transforms
+    activeScene->OrderUiComponentPool();
 
     // compute world transform for all entities before rendering
     activeScene->ComputeWorldTransforms();

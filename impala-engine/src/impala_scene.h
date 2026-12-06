@@ -51,8 +51,10 @@ namespace impala {
         std::vector<Entity>& GetAllEntities() { return _entities; };
         void FlushDestroyedEntities();
         void ComputeWorldTransforms();
+        void ComputeScreenUiTransforms();
         void SavePreviousTransforms(impala::ImpalaScene* scene);
-        void OrderComponentPools();
+        void OrderTransform2dComponentPool();
+        void OrderUiComponentPool();
         bool IsAlive(EntityHandle entity) const override;
         void LinkEntity(EntityHandle parent, EntityHandle child) override;
         void UnlinkEntity(EntityHandle child) override;
@@ -73,13 +75,20 @@ namespace impala {
         void OnComponentAddedInternal(EntityHandle entity, uint32_t typeId) override;
 
     private:
-        bool _entitiesDirty = false;
+        template <Component T> size_t ComponentCount() {
+            auto* pool = _componentPools[detail::ComponentTypeId<T>()].get();
+            return pool ? pool->Count() : 0;
+        }
+        void PushChildrenToStackReversed(Parent* parent);
         std::vector<Entity> _entities;
         std::vector<EntityHandle> _destroyedEntities;
         std::vector<std::unique_ptr<detail::IComponentPool>> _componentPools;
 
+        std::vector<EntityHandle> _orderScratch;
+        bool _transform2dDirty = false;
         std::vector<EntityHandle> _transform2dOrder;
-        std::vector<EntityHandle> _entityQueryPool;
+        bool _uiDirty = false;
+        std::vector<EntityHandle> _uiOrder;
     };
 
 } // namespace impala
