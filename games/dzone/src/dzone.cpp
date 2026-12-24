@@ -16,9 +16,11 @@ namespace dzone {
         impala::log::Debug(impala::log::LogCategory::Game, "Initializing Dzone game");
 
         auto* assetDataBase = context->assetDataBase;
-        assetDataBase->AddSpriteAtlas(dzone::KENNEY_SPACE_SHOOTER_SPRITE_ATLAS);
-
+        _destructionSystem.Initialize(assetDataBase);
         _activeScene = context->sceneManager->CreateScene();
+
+        assetDataBase->AddSpriteAtlas(dzone::KENNEY_SPACE_SHOOTER_SPRITE_ATLAS);
+        assetDataBase->AddSpriteAtlas(dzone::KENNEY_SPACE_SHOOTER_DEBRIS_ATLAS);
 
         // test of loading a sliced sprite
         auto testCanvas = _activeScene->CreateEntity("test-panel");

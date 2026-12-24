@@ -70,11 +70,19 @@ namespace dzone {
 
     struct DestroyOnCollision {};
 
-    struct SpawnSpriteOnDestroy {
+    struct SpawnSpriteEntry {
         char* spritePath = nullptr;
         float fadeIn = 0;
         float fadeOut = 0;
         bool childToEntity = false;
+        impala::math::Vec2 offset;
+        float rotation;
+        impala::math::Vec2 initialVelocity;
+        float angularVelocity;
+    };
+
+    struct SpawnSpriteOnDestroy {
+        std::vector<SpawnSpriteEntry> entries;
     };
 
 } // namespace dzone
